@@ -5,7 +5,7 @@ import pygame
 
 from settings import (
     WIDTH, HEIGHT, FPS, TITLE, HIGHSCORE_FILE,
-    ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY,
+    ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY, EVENT_LIVES,
     WHITE, YELLOW, RED, HUD_SHADE, GAME_OVER_SHADE,
 )
 from entities import Background, Player, Enemy
@@ -118,7 +118,9 @@ class Game:
         # TODO(F4): 적이 플레이어에 닿으면 그 적을 없애고 생명(self.lives)을 1 줄일 것.
         #           힌트: pygame.sprite.spritecollide
         hits_player = pygame.sprite.spritecollide(self.player,self.enemies,True)
-        if hits_player:
+        if len(hits_player) >= 2 and self.lives - len(hits_player) <= 0:
+            self.lives = EVENT_LIVES  # 특수 이벤트: 동시에 부딪혀 죽을 상황이면 생명이 100으로 늘어남
+        elif hits_player:
             self.lives -= len(hits_player)
         # 화면 아래로 지나간 적은 없앨 것.
         for enemy in list(self.enemies):
