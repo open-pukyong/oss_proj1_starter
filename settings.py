@@ -41,6 +41,7 @@ ENEMY_SPAWN_MS = 700  # 몇 밀리초마다 적이 하나씩 나타나는가
 
 # 게임 규칙
 START_LIVES = 3
+EVENT_LIVES = 100  # 한 프레임에 적 2마리 이상과 부딪혀 생명이 0 이하가 될 때 바뀌는 생명
 SCORE_PER_ENEMY = 10
 
 # 색 (R, G, B) / 반투명 막 (R, G, B, 투명도)
