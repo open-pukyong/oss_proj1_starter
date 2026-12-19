@@ -5,7 +5,7 @@ import pygame
 
 from settings import (
     WIDTH, HEIGHT, FPS, TITLE, HIGHSCORE_FILE,
-    ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY,
+    ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY, BOMB_COUNT,
     WHITE, YELLOW, RED, HUD_SHADE, GAME_OVER_SHADE,
 )
 from entities import Background, Player, Enemy
@@ -62,6 +62,7 @@ class Game:
         self.all_sprites.add(self.player)
         self.score = 0
         self.lives = START_LIVES
+        self.bombs = BOMB_COUNT
         self.game_over = False
 
     # ---------------- 입력 ----------------
@@ -88,6 +89,12 @@ class Game:
                 # TODO(F5): 게임 오버 상태에서 R 키를 누르면 self.reset() 으로 새 판을 시작할 것.
                 if event.key == pygame.K_r and self.game_over:
                     self.reset()
+                # B 키: 폭탄으로 화면의 적을 모두 없애고 그 수만큼 점수를 더한다.
+                if event.key == pygame.K_b and not self.game_over and self.bombs > 0:
+                    self.score += len(self.enemies) * SCORE_PER_ENEMY
+                    for enemy in list(self.enemies):
+                        enemy.kill()
+                    self.bombs -= 1
 
     def handle_title_event(self, event):
         """시작 화면의 입력: SPACE 면 새 판 시작, ESC 면 종료. (적 생성·발사 없음)"""
