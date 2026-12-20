@@ -187,6 +187,7 @@ class Game:
         self.draw_text(f"YOUR SCORE: {self.score}", self.big_font, YELLOW, center=(WIDTH // 2, HEIGHT // 2 - 50))
         self.draw_text("PRESS R TO RESTART", self.font, WHITE, center=(WIDTH // 2, HEIGHT // 2 + 90))
         self.draw_text(f"HIGH SCORE : {self.high_score}",self.font,WHITE,center=(WIDTH//2,HEIGHT//2 + 120))
+        self.draw_text("Hint : Press B to use a powerful bomb!", self.font, YELLOW, center=(WIDTH // 2, HEIGHT // 2 + 170))
         pass
 
     # ---------------- 게임 루프 ----------------
