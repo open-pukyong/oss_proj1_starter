@@ -5,7 +5,7 @@ import pygame
 
 from settings import (
     WIDTH, HEIGHT, FPS, TITLE, HIGHSCORE_FILE,
-    ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY, EVENT_LIVES,
+    ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY, BOMB_COUNT, EVENT_LIVES,
     WHITE, YELLOW, RED, HUD_SHADE, GAME_OVER_SHADE,
 )
 from entities import Background, Player, Enemy
@@ -62,6 +62,7 @@ class Game:
         self.all_sprites.add(self.player)
         self.score = 0
         self.lives = START_LIVES
+        self.bombs = BOMB_COUNT
         self.game_over = False
 
     # ---------------- 입력 ----------------
@@ -88,6 +89,12 @@ class Game:
                 # TODO(F5): 게임 오버 상태에서 R 키를 누르면 self.reset() 으로 새 판을 시작할 것.
                 if event.key == pygame.K_r and self.game_over:
                     self.reset()
+                # B 키: 폭탄으로 화면의 적을 모두 없애고 그 수만큼 점수를 더한다.
+                if event.key == pygame.K_b and not self.game_over and self.bombs > 0:
+                    self.score += len(self.enemies) * SCORE_PER_ENEMY
+                    for enemy in list(self.enemies):
+                        enemy.kill()
+                    self.bombs -= 1
 
     def handle_title_event(self, event):
         """시작 화면의 입력: SPACE 면 새 판 시작, ESC 면 종료. (적 생성·발사 없음)"""
@@ -158,6 +165,7 @@ class Game:
         self.draw_text(f"LIVES: {self.lives}", self.font, WHITE, topright=(WIDTH - 10, 10))
         # TODO(F3): 화면 왼쪽 위에 현재 점수를 "SCORE: 120" 형태로 표시할 것.
         self.draw_text(f"SCORE: {self.score}", self.font, WHITE, topleft=(10, 10))
+        self.draw_text(f"BOMB: {self.bombs}", self.font, WHITE, midtop=(WIDTH // 2, 10))
         if self.game_over:
             self.draw_game_over()
         pygame.display.flip()
@@ -182,6 +190,7 @@ class Game:
         self.draw_text(f"YOUR SCORE: {self.score}", self.big_font, YELLOW, center=(WIDTH // 2, HEIGHT // 2 - 50))
         self.draw_text("PRESS R TO RESTART", self.font, WHITE, center=(WIDTH // 2, HEIGHT // 2 + 90))
         self.draw_text(f"HIGH SCORE : {self.high_score}",self.font,WHITE,center=(WIDTH//2,HEIGHT//2 + 120))
+        self.draw_text("Hint : Press B to use a powerful bomb!", self.font, YELLOW, center=(WIDTH // 2, HEIGHT // 2 + 170))
         pass
 
     # ---------------- 게임 루프 ----------------
