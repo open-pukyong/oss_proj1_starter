@@ -44,7 +44,8 @@ class Game:
         pygame.time.set_timer(SPAWN_ENEMY, ENEMY_SPAWN_MS)
         self.background = Background()
         # 밝은 배경 위에서도 글자가 보이도록 깔아 줄 반투명 어두운 막
-        self.hud_shade = pygame.Surface((WIDTH, 44), pygame.SRCALPHA)
+        # issue 1 시간 표시 공간 확보 44 -> 70
+        self.hud_shade = pygame.Surface((WIDTH, 70), pygame.SRCALPHA)
         self.hud_shade.fill(HUD_SHADE)
         self.dark_shade = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)  # 시작·게임 오버 화면용
         self.dark_shade.fill(GAME_OVER_SHADE)
@@ -64,6 +65,10 @@ class Game:
         self.lives = START_LIVES
         self.bombs = BOMB_COUNT
         self.game_over = False
+
+        # issue 1 게임 진행 시간 초기화
+        self.start_ticks = pygame.time.get_ticks()
+        self.elapsed_seconds = 0
 
     # ---------------- 입력 ----------------
     def handle_events(self):
@@ -166,6 +171,17 @@ class Game:
         # TODO(F3): 화면 왼쪽 위에 현재 점수를 "SCORE: 120" 형태로 표시할 것.
         self.draw_text(f"SCORE: {self.score}", self.font, WHITE, topleft=(10, 10))
         self.draw_text(f"BOMB: {self.bombs}", self.font, WHITE, midtop=(WIDTH // 2, 10))
+
+        # issue 1 게임 진행 시간 표시
+        minutes, seconds = divmod(self.elapsed_seconds, 60)
+
+        self.draw_text(
+            f"TIME: {minutes:02d}:{seconds:02d}",
+            self.font,
+            YELLOW,
+            midtop=(WIDTH // 2, 40)
+        )
+
         if self.game_over:
             self.draw_game_over()
         pygame.display.flip()
