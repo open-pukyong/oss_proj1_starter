@@ -11,6 +11,7 @@ from settings import (
 from entities import Background, Player, Enemy
 
 SPAWN_ENEMY = pygame.USEREVENT + 1  # "적을 하나 만들 때가 됐다"는 타이머 이벤트
+COMBO_MS = 3000  # 콤보 유지 시간 3초
 
 
 def load_high_score():
@@ -61,6 +62,11 @@ class Game:
         self.enemies = pygame.sprite.Group()
         self.player = Player()
         self.all_sprites.add(self.player)
+
+        # 콤보 초기화
+        self.combo = 0
+        self.combo_until = 0
+
         self.score = 0
         self.lives = START_LIVES
         self.bombs = BOMB_COUNT
@@ -69,6 +75,27 @@ class Game:
         # issue 1 게임 진행 시간 초기화
         self.start_ticks = pygame.time.get_ticks()
         self.elapsed_seconds = 0
+
+    def record_kills(self, count):
+        """처치한 적의 수에 따라 점수와 콤보를 갱신한다."""
+
+        if count == 0:
+            return
+
+        now = pygame.time.get_ticks()
+
+        # 콤보 유지 시간이 지났으면 초기화
+        if now >= self.combo_until:
+            self.combo = 0
+
+        # 처치한 적만큼 콤보 증가
+        self.combo += count
+
+        # 콤보 유지 시간 갱신
+        self.combo_until = now + COMBO_MS
+
+        # 처치한 적만큼 점수 증가
+        self.score += count * SCORE_PER_ENEMY
 
     # ---------------- 입력 ----------------
     def handle_events(self):
@@ -96,9 +123,11 @@ class Game:
                     self.reset()
                 # B 키: 폭탄으로 화면의 적을 모두 없애고 그 수만큼 점수를 더한다.
                 if event.key == pygame.K_b and not self.game_over and self.bombs > 0:
-                    self.score += len(self.enemies) * SCORE_PER_ENEMY
+                    self.record_kills(len(self.enemies))
+
                     for enemy in list(self.enemies):
                         enemy.kill()
+
                     self.bombs -= 1
 
     def handle_title_event(self, event):
@@ -126,7 +155,13 @@ class Game:
         # TODO(F3): 총알과 적이 부딪히면 둘 다 없애고, 맞힌 적 하나당 SCORE_PER_ENEMY 점을 더할 것.
         #           힌트: pygame.sprite.groupcollide
         hits = pygame.sprite.groupcollide(self.bullets,self.enemies,True,True)
-        self.score += len(hits) * SCORE_PER_ENEMY
+
+        # 총알에 맞아 제거된 적의 수 계산
+        kill_count = sum(len(group) for group in hits.values())
+
+        # 점수 및 콤보 갱신
+        self.record_kills(kill_count)
+
         # TODO(F4): 적이 플레이어에 닿으면 그 적을 없애고 생명(self.lives)을 1 줄일 것.
         #           힌트: pygame.sprite.spritecollide
         hits_player = pygame.sprite.spritecollide(self.player,self.enemies,True)
@@ -164,6 +199,20 @@ class Game:
             pygame.display.flip()
             return
         self.all_sprites.draw(self.screen)
+        
+        # 2콤보 이상이고 유지 시간이 남아있을 때 표시
+        if (
+            not self.game_over
+            and self.combo >= 2
+            and pygame.time.get_ticks() < self.combo_until
+        ):
+            self.draw_text(
+                f"COMBO x{self.combo}",
+                self.font,
+                YELLOW,
+                midtop=(WIDTH // 2, 80)
+            )
+
         if self.game_over:
             self.screen.blit(self.dark_shade, (0, 0))  # 게임 오버 글자가 잘 보이게
         self.screen.blit(self.hud_shade, (0, 0))  # 점수·생명 글자 뒤 어두운 띠
